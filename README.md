@@ -81,10 +81,10 @@ This project uses `standard-version` and Conventional Commits.
    - feat(button): add ghost variant
    - fix(button): correct hover color on secondary
    - docs: update usage example
-2. Bump version and update CHANGELOG.md (also creates a git tag):
+2. Safe release (aborts if there are no conventional commits since the last tag):
 
 ```bash
-yarn release
+yarn release:safe
 ```
 
 3. Review modified files (package.json, CHANGELOG.md) and the created tag
@@ -95,6 +95,19 @@ git push origin main --follow-tags
 ```
 
 5. Use that tag as the reference for your Git dependency in consuming projects
+
+Notes
+
+- Auto bump rules: `BREAKING CHANGE` → major, `feat` → minor, `fix` (non‑breaking) → patch
+- Manual override if needed: `yarn release --release-as major|minor|patch`
+
+Troubleshooting (accidental releases/tags)
+
+- Delete a local tag and remove it on remote:
+  ```bash
+  git tag -d v0.1.2
+  git push origin :refs/tags/v0.1.2
+  ```
 
 ### Testing (Vitest + Testing Library)
 
