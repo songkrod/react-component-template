@@ -1,0 +1,53 @@
+name: Auto Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Release guard (skip if no conventional commits)
+        id: guard
+        continue-on-error: true
+        run: node ./scripts/release-guard.mjs
+
+      - name: Configure git user
+        if: ${{ steps.guard.outcome == 'success' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run standard-version
+        if: ${{ steps.guard.outcome == 'success' }}
+        run: yarn release
+
+      - name: Push changes and tags
+        if: ${{ steps.guard.outcome == 'success' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git push origin HEAD:main --follow-tags
+
+      - name: No release needed
+        if: ${{ steps.guard.outcome != 'success' }}
+        run: echo "No conventional commits since last tag. Skipping release."
+
+
