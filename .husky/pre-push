@@ -1,0 +1,7 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Run coverage and ensure thresholds are met before pushing
+yarn coverage
+yarn build
+
