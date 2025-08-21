@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-import recommendedBump from 'conventional-recommended-bump'
+import * as recommendedBump from 'conventional-recommended-bump'
 import { execSync } from 'node:child_process'
+
+
 
 function getCurrentBranch() {
     try {
